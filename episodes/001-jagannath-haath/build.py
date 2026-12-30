@@ -21,14 +21,14 @@ run(["-ss","4.75","-i","C.mp4","-frames:v","1","door.png"]); run(["-ss","14.6","
 dur=[sf.info(V+f"{i}.wav").duration for i in range(8)]
 t=0; starts=[]
 def line(i,lead=.15): starts.append(t+lead)
-line(0,.25); d=dur[0]+.5; still("dadi.png",d,1.0,1.13); t+=d
-line(1); still("dadi.png",2.1,1.22,1.27); clip("B.mp4",.1,4.25,3.9); r=dur[1]+.35-6.0; clip("B.mp4",4.5,7.2,r); t+=6.0+r
+line(0,.25); d=dur[0]+.5; clip("A.mp4",.3,4.15,3.85); clip("A.mp4",4.3,4.3+d-3.85,d-3.85); t+=d
+line(1); clip("A.mp4",8.3,10.4,2.1); clip("B.mp4",.1,4.25,3.9); r=dur[1]+.35-6.0; clip("B.mp4",4.5,7.2,r); t+=6.0+r
 line(2); a=4.35; clip("B.mp4",7.7,11.35,a); r=dur[2]+.45-a; clip("B.mp4",11.65,13.75,r); t+=a+r
 line(3,.6); d=dur[3]+1.2; still("door.png",d,1.0,1.12); t+=d
 line(4); a=4.3; clip("C.mp4",.15,4.45,a); r=dur[4]+.4-a; clip("C.mp4",4.75,7.55,r); t+=a+r
 line(5); d=dur[5]+.4; clip("C.mp4",7.8,13.2,d); t+=d
 line(6); d=dur[6]+.4; still("jag.png",d,1.0,1.14,.60,.55); t+=d
-line(7); d=dur[7]+1.3; still("dadi.png",d,1.14,1.02,extra=f",fade=t=out:st={d-.4:.2f}:d=0.4"); t+=d
+line(7); d=dur[7]+1.3; clip("A.mp4",10.85,15.0,d,extra=f",fade=t=out:st={d-.4:.2f}:d=0.4"); t+=d
 T=t; print("total",round(T,2),[round(x,2) for x in starts])
 open("l.txt","w").write("".join(f"file '{o}'\n" for o,_ in S))
 run("-f concat -safe 0 -i l.txt -c copy v.mp4".split())
@@ -52,7 +52,7 @@ def amb(src,a,b,at,g):
     p=sp.run(["ffmpeg","-loglevel","error","-ss",str(a),"-t",str(b-a),"-i",src,"-ac","1","-ar",str(sr),"-f","f32le","-"],capture_output=True).stdout
     y=np.frombuffer(p,np.float32).copy(); n=int(.2*sr); y[:n]*=np.linspace(0,1,n); y[-n:]*=np.linspace(1,0,n); k=int(at*sr); y=y[:N-k]; mix[k:k+len(y)]+=g*y
 acc=np.cumsum([0]+[x for _,x in S])
-amb("B.mp4",.1,7.2,acc[2],.35); amb("B.mp4",11.65,14.5,acc[5],.6); amb("C.mp4",.1,4.4,acc[7],.3); amb("C.mp4",4.75,8,acc[8],.5)
+amb("B.mp4",.1,7.2,acc[3],.35); amb("B.mp4",11.65,14.5,acc[6],.6); amb("C.mp4",.1,4.4,acc[8],.3); amb("C.mp4",4.75,8,acc[9],.5); amb("A.mp4",.3,6.8,0,.25); amb("A.mp4",10.85,15,acc[-2],.25)
 env=np.abs(voc); w=int(.15*sr); env=np.convolve(env,np.ones(w)/w,"same"); duck=1-.55*np.clip(env/.08,0,1)
 out=voc+(drone*.10+mix*.55)*duck; out/=np.abs(out).max()/.95; sf.write("a.wav",out,sr)
 # subtitles
