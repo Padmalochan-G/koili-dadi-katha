@@ -16,7 +16,7 @@ def still(img,out,z0,z1,cx=.5,cy=.5,extra=""):
     n=len(S); o=f"seg/{n:02d}.mp4"; N=round(out*fps)
     run(["-loop","1","-i",img,"-vf",f"scale={2*W}:{2*H}:force_original_aspect_ratio=increase:flags=lanczos,crop={2*W}:{2*H},zoompan=z='{z0}+({z1}-{z0})*on/{N}':x='(iw-iw/zoom)*{cx}':y='(ih-ih/zoom)*{cy}':d=1:s={W}x{H}:fps=30,setsar=1{extra}","-frames:v",str(N)]+enc+[o]); S.append((o,out))
 # Dadi portrait on tall canvas (blurred own background)
-run(["-i",D,"-filter_complex",f"[0]scale={2*H}:{2*H},boxblur=60:3,crop={2*W}:{2*H}:0:0,eq=brightness=-0.12[b];[0]crop=1870:1870:89:60,scale={2*W}:-1[f];[b][f]overlay=0:(H-h)/2","-frames:v","1","dadi.png"])
+run(["-i",D,"-filter_complex",f"color=0x04b5b9:s={2*W}x{2*H}[b];[0]crop=1870:1870:89:60,scale={2*W}:-1[f];[b][f]overlay=0:(H-h)/2","-frames:v","1","dadi.png"])
 run(["-ss","4.75","-i","C.mp4","-frames:v","1","door.png"]); run(["-ss","14.6","-i","C.mp4","-frames:v","1","jag.png"])
 dur=[sf.info(V+f"{i}.wav").duration for i in range(8)]
 t=0; starts=[]
@@ -27,7 +27,7 @@ line(2); a=4.35; clip("B.mp4",7.7,11.35,a); r=dur[2]+.45-a; clip("B.mp4",11.65,1
 line(3,.6); d=dur[3]+1.2; still("door.png",d,1.0,1.12); t+=d
 line(4); a=4.3; clip("C.mp4",.15,4.45,a); r=dur[4]+.4-a; clip("C.mp4",4.75,7.55,r); t+=a+r
 line(5); d=dur[5]+.4; clip("C.mp4",7.8,13.2,d); t+=d
-line(6); d=dur[6]+.4; still("jag.png",d,1.12,1.42,.78,.60); t+=d
+line(6); d=dur[6]+.4; still("jag.png",d,1.0,1.14,.60,.55); t+=d
 line(7); d=dur[7]+1.3; still("dadi.png",d,1.14,1.02,extra=f",fade=t=out:st={d-.4:.2f}:d=0.4"); t+=d
 T=t; print("total",round(T,2),[round(x,2) for x in starts])
 open("l.txt","w").write("".join(f"file '{o}'\n" for o,_ in S))
@@ -74,7 +74,7 @@ PlayResY: 1920
 WrapStyle: 0
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: S,{fam},92,&H0040E8FF,&H00FFFFFF,&H00101830,&H80000000,0,0,0,0,100,100,0,0,1,8,3,2,90,90,470,1
+Style: S,{fam},112,&H0040E8FF,&H00FFFFFF,&H00101830,&H80000000,0,0,0,0,100,100,0,0,1,8,3,2,90,90,470,1
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """+"\n".join(ev))
