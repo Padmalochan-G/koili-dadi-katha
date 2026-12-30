@@ -4,7 +4,7 @@ src=[f for f in glob.glob("x_*baloo*/package/files/*devanagari-700-normal.woff*"
 f=TTFont(src); f.flavor=None; f.save("font/b.ttf")
 fam=f['name'].getDebugName(1); print(fam,f['name'].getDebugName(2),f['name'].getDebugName(4))
 D="/mnt/user-data/uploads/Koili dadi ama pic and video/Koili dadi profile pic.jpg"
-V="/home/claude/voice/kd/"
+V="g/"
 fps=30; W,H=1080,1920
 enc="-c:v libx264 -crf 17 -preset veryfast -pix_fmt yuv420p -r 30 -an".split()
 def run(a): sp.run(["ffmpeg","-y","-loglevel","error"]+a,check=True)
@@ -22,11 +22,11 @@ dur=[sf.info(V+f"{i}.wav").duration for i in range(8)]
 t=0; starts=[]
 def line(i,lead=.15): starts.append(t+lead)
 line(0,.25); d=dur[0]+.5; clip("A.mp4",.3,4.15,3.85); clip("A.mp4",4.3,4.3+d-3.85,d-3.85); t+=d
-line(1); clip("A.mp4",8.3,10.4,2.1); clip("B.mp4",.1,4.25,3.9); r=dur[1]+.35-6.0; clip("B.mp4",4.5,7.2,r); t+=6.0+r
-line(2); a=4.35; clip("B.mp4",7.7,11.35,a); r=dur[2]+.45-a; clip("B.mp4",11.65,13.75,r); t+=a+r
+line(1); clip("A.mp4",8.1,10.6,2.5); clip("B.mp4",.1,4.25,4.4); r=dur[1]+.35-6.9; clip("B.mp4",4.5,7.2,r); t+=6.9+r
+line(2); a=4.7; clip("B.mp4",7.7,11.35,a); r=dur[2]+.45-a; clip("B.mp4",11.65,13.75,r); t+=a+r
 line(3,.6); d=dur[3]+1.2; still("door.png",d,1.0,1.12); t+=d
-line(4); a=4.3; clip("C.mp4",.15,4.45,a); r=dur[4]+.4-a; clip("C.mp4",4.75,7.55,r); t+=a+r
-line(5); d=dur[5]+.4; clip("C.mp4",7.8,13.2,d); t+=d
+line(4); a=3.3; clip("C.mp4",.15,3.6,a); r=dur[4]+.4-a; clip("C.mp4",4.75,7.55,r); t+=a+r
+line(5); d=dur[5]+.4; clip("C.mp4",7.8,14.5,d); t+=d
 line(6); d=dur[6]+.4; still("jag.png",d,1.0,1.14,.60,.55); t+=d
 line(7); d=dur[7]+1.3; clip("A.mp4",10.85,15.0,d,extra=f",fade=t=out:st={d-.4:.2f}:d=0.4"); t+=d
 T=t; print("total",round(T,2),[round(x,2) for x in starts])
@@ -35,8 +35,9 @@ run("-f concat -safe 0 -i l.txt -c copy v.mp4".split())
 # audio
 sr=44100; N=int(T*sr); mix=np.zeros(N); voc=np.zeros(N)
 from scipy.signal import resample_poly, butter, sosfilt
+PK=max(np.abs(sf.read(V+f"{i}.wav")[0]).max() for i in range(8))
 for i,s in enumerate(starts):
-    a,r=sf.read(V+f"{i}.wav"); a=resample_poly(a,sr,r); a/=np.abs(a).max(); k=int(s*sr); voc[k:k+len(a)]+=a[:N-k]*.8
+    a,r=sf.read(V+f"{i}.wav"); a=resample_poly(a,sr,r); a/=PK; k=int(s*sr); voc[k:k+len(a)]+=a[:N-k]*.8
 tt=np.arange(N)/sr; rng=np.random.default_rng(3)
 drone=sum(g*np.sin(2*np.pi*f*tt+p)*(1+.25*np.sin(2*np.pi*q*tt+p)) for f,g,p,q in[(110,.5,0,.11),(165,.32,1,.17),(220,.22,2,.13),(330,.1,.5,.23),(440.6,.05,1.5,.31)])
 drone*=np.minimum(1,tt/1.5)*np.minimum(1,(T-tt)/1.2)
@@ -56,18 +57,10 @@ amb("B.mp4",.1,7.2,acc[3],.35); amb("B.mp4",11.65,14.5,acc[6],.6); amb("C.mp4",.
 env=np.abs(voc); w=int(.15*sr); env=np.convolve(env,np.ones(w)/w,"same"); duck=1-.55*np.clip(env/.08,0,1)
 out=voc+(drone*.10+mix*.55)*duck; out/=np.abs(out).max()/.95; sf.write("a.wav",out,sr)
 # subtitles
-L=json.load(open(V+"lines.json")); ev=[]
+ev=[]
 def ts(x): return f"{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}"
-for i,l in enumerate(L):
-    import re, math
-    ch=[]
-    for ph in re.findall(r"[^।!?,]+[।!?,]*",l):
-        w_=ph.split(); k=math.ceil(len(w_)/4)
-        ch+=[list(q) for q in np.array_split(np.array(w_,dtype=object),k)]
-    tot=sum(sum(map(len,x))+(3 if x[-1][-1] in"।!?," else 0) for x in ch); p=starts[i]
-    for x in ch:
-        n=(sum(map(len,x))+(3 if x[-1][-1] in"।!?," else 0))/tot*dur[i]
-        ev.append(f"Dialogue: 0,{ts(p)},{ts(p+n)},S,,0,0,0,,{' '.join(x).strip('।,')}"); p+=n
+for i in range(8):
+    for p,q,x in json.load(open(f"g/{i}.json")): ev.append(f"Dialogue: 0,{ts(starts[i]+p)},{ts(starts[i]+q)},S,,0,0,0,,{x}")
 open("s.ass","w").write(f"""[Script Info]
 PlayResX: 1080
 PlayResY: 1920
